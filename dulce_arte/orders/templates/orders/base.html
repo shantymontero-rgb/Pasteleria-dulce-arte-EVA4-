@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dulce Arte - Pastelería Cloud{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    body {
+      background-color: #fdf8f6;
+      color: #3e2b24;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    .navbar-custom {
+      background: linear-gradient(90deg, #4a3228 0%, #634336 100%);
+      padding: 14px 28px;
+      box-shadow: 0 4px 12px rgba(74, 50, 40, 0.12);
+    }
+    .badge-pastel {
+      background-color: #fce4ec;
+      color: #880e4f;
+      font-weight: 700;
+    }
+    .btn-pastel {
+      background-color: #f48fb1;
+      color: #3e2b24;
+      font-weight: 700;
+      border: none;
+    }
+    .btn-pastel:hover {
+      background-color: #f06292;
+      color: #ffffff;
+    }
+    .btn-outline-pastel {
+      border: 1.5px solid #f8bbd0;
+      color: #fce4ec;
+      font-weight: 600;
+    }
+    .btn-outline-pastel:hover {
+      background-color: #f8bbd0;
+      color: #4a3228;
+    }
+    .card-pastel {
+      background-color: #ffffff;
+      border: 1px solid #f3e5e1 !important;
+      border-radius: 16px !important;
+      box-shadow: 0 4px 14px rgba(74, 50, 40, 0.05) !important;
+    }
+    .table thead th {
+      background-color: #fcf3f0 !important;
+      color: #5d4037;
+      border-bottom: 2px solid #f3e5e1;
+    }
+    .modal-content {
+      background-color: #ffffff !important;
+      border-radius: 18px;
+      border: 1px solid #f3e5e1;
+      box-shadow: 0 12px 32px rgba(74, 50, 40, 0.2);
+    }
+    .modal-header-pastel {
+      background-color: #4a3228;
+      color: #ffffff;
+      border-top-left-radius: 17px;
+      border-top-right-radius: 17px;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-custom">
+  <div class="container-fluid d-flex justify-content-between align-items-center">
+    <a class="navbar-brand text-white fw-bold d-flex align-items-center gap-2" href="/">
+      <i class="bi bi-cake2 fs-4" style="color: #f8bbd0;"></i> Dulce Arte <span class="badge badge-pastel rounded-pill ms-1 px-3">Pastelería Cloud</span>
+    </a>
+
+    <div class="d-flex align-items-center gap-4">
+      <a class="nav-link text-white d-flex align-items-center gap-1" href="/">
+        <i class="bi bi-kanban" style="color: #f8bbd0;"></i> Cocina
+      </a>
+      <a class="nav-link fw-bold d-flex align-items-center gap-1" style="color: #f8bbd0;" href="/bodega/">
+        <i class="bi bi-box-seam"></i> Panel Bodega
+      </a>
+      <a class="nav-link text-white d-flex align-items-center gap-1" href="/gestion/">
+        <i class="bi bi-clipboard-check" style="color: #f8bbd0;"></i> Administración
+      </a>
+      <a class="nav-link text-white d-flex align-items-center gap-1" href="/api/" target="_blank">
+        <i class="bi bi-file-earmark-code" style="color: #f8bbd0;"></i> API REST
+      </a>
+    </div>
+
+    <div>
+      <a class="btn btn-outline-pastel btn-sm rounded-pill px-3" href="/admin/">
+        <i class="bi bi-shield-lock me-1"></i> Sistema Django
+      </a>
+    </div>
+  </div>
+</nav>
+
+<main class="container my-4 pb-5">
+  {% if mensaje %}
+    <div class="alert alert-dismissible fade show shadow-sm rounded-4" style="background-color: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9;" role="alert">
+      <strong><i class="bi bi-check-circle-fill me-1"></i> Listo:</strong> {{ mensaje }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

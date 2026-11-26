@@ -1,0 +1,38 @@
+[
+{
+  "model": "auth.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$qWlzOjXTuje3Hzd79dk1p7$a1B2ms+g2gJQG8shfC34A+yBiSAYlsqvMrcyKsktzgk=",
+    "last_login": null,
+    "is_superuser": true,
+    "username": "shanttal",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-11-24T16:51:08.751Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$L2Ca3QTtNztcfwmKR8eIyw$iNXV3P3ruFvnG3oroEwAQ4nmbL5XZreXi/kAJGAhEfg=",
+    "last_login": "2026-11-26T01:07:23.341Z",
+    "is_superuser": true,
+    "username": "dulceAdmin",
+    "first_name": "",
+    "last_name": "",
+    "email": "shanttal.montero@inacapmail.cl",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-11-26T01:04:26.540Z",
+    "groups": [],
+    "user_permissions": []
+  }
+}
+]

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dulce Arte - Cocina</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    body {
+      background-color: #fdf8f6;
+      color: #3e2b24;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    .navbar-custom {
+      background: linear-gradient(90deg, #4a3228 0%, #634336 100%);
+      padding: 12px 24px;
+      box-shadow: 0 4px 12px rgba(74, 50, 40, 0.12);
+    }
+    .badge-pastel {
+      background-color: #fce4ec;
+      color: #880e4f;
+      font-weight: 700;
+    }
+    .btn-pastel {
+      background-color: #f48fb1;
+      color: #3e2b24;
+      font-weight: 700;
+      border: none;
+    }
+    .btn-pastel:hover {
+      background-color: #f06292;
+      color: #ffffff;
+    }
+    .btn-outline-pastel {
+      border: 1.5px solid #f8bbd0;
+      color: #fce4ec;
+      font-weight: 600;
+    }
+    .btn-outline-pastel:hover {
+      background-color: #f8bbd0;
+      color: #4a3228;
+    }
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      padding: 0 20px 30px 20px;
+      align-items: start;
+    }
+    @media (max-width: 1200px) {
+      .kanban-board {
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      }
+    }
+    .kanban-column {
+      background-color: #f7ece8;
+      border: 1px solid #edd9d3;
+      border-radius: 16px;
+      padding: 14px;
+      min-height: 80vh;
+    }
+    .column-header {
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #ead4cd;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .order-card {
+      background-color: #ffffff;
+      border: 1px solid #f3e5e1;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(74, 50, 40, 0.06);
+      border-left: 5px solid #8d6e63;
+      transition: transform 0.15s ease;
+    }
+    .order-card:hover {
+      transform: translateY(-2px);
+    }
+    .card-recibido { border-left-color: #8d6e63; }
+    .card-preparacion { border-left-color: #f06292; }
+    .card-horneado { border-left-color: #ffb74d; }
+    .card-calidad { border-left-color: #9575cd; }
+    .card-listo { border-left-color: #66bb6a; }
+
+    .badge-porciones {
+      background-color: #e3f2fd;
+      color: #1565c0;
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .badge-precio {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .btn-back {
+      background-color: #ffffff;
+      border: 1px solid #d7ccc8;
+      color: #5d4037;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-weight: 700;
+    }
+    .btn-back:hover { background-color: #efebe9; }
+    .btn-prep { background-color: #f48fb1; color: #3e2b24; font-weight: 700; border: none; border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; }
+    .btn-prep:hover { background-color: #f06292; color: #fff; }
+    .btn-bake { background-color: #ffcc80; color: #4e342e; font-weight: 700; border: none; border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; }
+    .btn-bake:hover { background-color: #ffb74d; }
+    .btn-qual { background-color: #ce93d8; color: #311b92; font-weight: 700; border: none; border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; }
+    .btn-qual:hover { background-color: #ba68c8; color: #fff; }
+    .btn-done { background-color: #a5d6a7; color: #1b5e20; font-weight: 700; border: none; border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; }
+    .btn-done:hover { background-color: #81c784; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-custom mb-4">
+  <div class="container-fluid d-flex justify-content-between align-items-center">
+    <a class="navbar-brand text-white fw-bold d-flex align-items-center gap-2" href="/">
+      <i class="bi bi-cake2 fs-4" style="color: #f8bbd0;"></i> Dulce Arte - Cocina <span class="badge badge-pastel rounded-pill ms-1 px-3">Producción en Vivo</span>
+    </a>
+
+    <div class="d-flex align-items-center gap-4">
+      <a class="nav-link fw-bold d-flex align-items-center gap-1" style="color: #f8bbd0;" href="/">
+        <i class="bi bi-kanban"></i> Cocina
+      </a>
+      <a class="nav-link text-white d-flex align-items-center gap-1" href="/bodega/">
+        <i class="bi bi-box-seam" style="color: #f8bbd0;"></i> Panel Bodega
+      </a>
+      <a class="nav-link text-white d-flex align-items-center gap-1" href="/gestion/">
+        <i class="bi bi-clipboard-check" style="color: #f8bbd0;"></i> Administración
+      </a>
+      <a class="nav-link text-white d-flex align-items-center gap-1" href="/api/" target="_blank">
+        <i class="bi bi-file-earmark-code" style="color: #f8bbd0;"></i> API REST
+      </a>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a class="btn btn-pastel btn-sm rounded-pill px-3" href="/gestion/">
+        <i class="bi bi-plus-circle me-1"></i> Nuevo Pedido
+      </a>
+      <a class="btn btn-outline-pastel btn-sm rounded-pill px-3" href="/admin/">
+        <i class="bi bi-shield-lock me-1"></i> Sistema Django
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="kanban-board">
+  <!-- COLUMNA 1: RECIBIDO -->
+  <div class="kanban-column">
+    <div class="column-header" style="color: #5d4037;">
+      <i class="bi bi-inbox-fill"></i> 1. RECIBIDO
+    </div>
+    {% for p in pedidos %}
+      {% if p.estado == 'RECIBIDO' %}
+      <div class="order-card card-recibido">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="badge bg-light text-dark border small">{{ p.folio }}</span>
+        </div>
+        <h6 class="fw-bold mb-1">#{{ p.id }} {{ p.receta.nombre }}</h6>
+        <div class="text-muted small mb-2"><i class="bi bi-person"></i> {{ p.cliente.nombre }}</div>
+        {% if p.descripcion_personalizada %}
+          <p class="fst-italic text-secondary small mb-2">"{{ p.descripcion_personalizada }}"</p>
+        {% endif %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="badge-porciones">{{ p.porciones }} porc.</span>
+          <span class="badge-precio">{{ p.monto_clp }}</span>
+        </div>
+        <button class="btn btn-prep w-100" onclick="cambiarEstado({{ p.id }}, 'EN_PREPARACION')">
+          A Preparación <i class="bi bi-arrow-right-square-fill ms-1"></i>
+        </button>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- COLUMNA 2: EN PREPARACIÓN -->
+  <div class="kanban-column">
+    <div class="column-header" style="color: #ad1457;">
+      <i class="bi bi-egg-fried"></i> 2. EN PREPARACIÓN
+    </div>
+    {% for p in pedidos %}
+      {% if p.estado == 'EN_PREPARACION' %}
+      <div class="order-card card-preparacion">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="badge bg-light text-dark border small">{{ p.folio }}</span>
+        </div>
+        <h6 class="fw-bold mb-1">#{{ p.id }} {{ p.receta.nombre }}</h6>
+        <div class="text-muted small mb-2"><i class="bi bi-person"></i> {{ p.cliente.nombre }}</div>
+        {% if p.descripcion_personalizada %}
+          <p class="fst-italic text-secondary small mb-2">"{{ p.descripcion_personalizada }}"</p>
+        {% endif %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="badge-porciones">{{ p.porciones }} porc.</span>
+          <span class="badge-precio">{{ p.monto_clp }}</span>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-back" onclick="cambiarEstado({{ p.id }}, 'RECIBIDO')" title="Retroceder">
+            <i class="bi bi-arrow-left-square-fill"></i>
+          </button>
+          <button class="btn btn-bake flex-grow-1" onclick="cambiarEstado({{ p.id }}, 'HORNEADO_DECORADO')">
+            A Hornear <i class="bi bi-arrow-right-square-fill ms-1"></i>
+          </button>
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- COLUMNA 3: HORNEADO / DECORADO -->
+  <div class="kanban-column">
+    <div class="column-header" style="color: #e65100;">
+      <i class="bi bi-fire"></i> 3. HORNEADO / DECORADO
+    </div>
+    {% for p in pedidos %}
+      {% if p.estado == 'HORNEADO_DECORADO' %}
+      <div class="order-card card-horneado">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="badge bg-light text-dark border small">{{ p.folio }}</span>
+        </div>
+        <h6 class="fw-bold mb-1">#{{ p.id }} {{ p.receta.nombre }}</h6>
+        <div class="text-muted small mb-2"><i class="bi bi-person"></i> {{ p.cliente.nombre }}</div>
+        {% if p.descripcion_personalizada %}
+          <p class="fst-italic text-secondary small mb-2">"{{ p.descripcion_personalizada }}"</p>
+        {% endif %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="badge-porciones">{{ p.porciones }} porc.</span>
+          <span class="badge-precio">{{ p.monto_clp }}</span>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-back" onclick="cambiarEstado({{ p.id }}, 'EN_PREPARACION')" title="Retroceder">
+            <i class="bi bi-arrow-left-square-fill"></i>
+          </button>
+          <button class="btn btn-qual flex-grow-1" onclick="cambiarEstado({{ p.id }}, 'CONTROL_CALIDAD')">
+            A Calidad <i class="bi bi-arrow-right-square-fill ms-1"></i>
+          </button>
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- COLUMNA 4: CONTROL CALIDAD -->
+  <div class="kanban-column">
+    <div class="column-header" style="color: #4527a0;">
+      <i class="bi bi-patch-check-fill"></i> 4. CONTROL CALIDAD
+    </div>
+    {% for p in pedidos %}
+      {% if p.estado == 'CONTROL_CALIDAD' %}
+      <div class="order-card card-calidad">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="badge bg-light text-dark border small">{{ p.folio }}</span>
+        </div>
+        <h6 class="fw-bold mb-1">#{{ p.id }} {{ p.receta.nombre }}</h6>
+        <div class="text-muted small mb-2"><i class="bi bi-person"></i> {{ p.cliente.nombre }}</div>
+        {% if p.descripcion_personalizada %}
+          <p class="fst-italic text-secondary small mb-2">"{{ p.descripcion_personalizada }}"</p>
+        {% endif %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="badge-porciones">{{ p.porciones }} porc.</span>
+          <span class="badge-precio">{{ p.monto_clp }}</span>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-back" onclick="cambiarEstado({{ p.id }}, 'HORNEADO_DECORADO')" title="Retroceder">
+            <i class="bi bi-arrow-left-square-fill"></i>
+          </button>
+          <button class="btn btn-done flex-grow-1" onclick="cambiarEstado({{ p.id }}, 'LISTO')">
+            Finalizar <i class="bi bi-check-circle-fill ms-1"></i>
+          </button>
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- COLUMNA 5: LISTO / DESPACHO -->
+  <div class="kanban-column">
+    <div class="column-header" style="color: #2e7d32;">
+      <i class="bi bi-box2-heart-fill"></i> 5. LISTO / DESPACHO
+    </div>
+    {% for p in pedidos %}
+      {% if p.estado == 'LISTO' %}
+      <div class="order-card card-listo">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="badge bg-light text-dark border small">{{ p.folio }}</span>
+        </div>
+        <h6 class="fw-bold mb-1">#{{ p.id }} {{ p.receta.nombre }}</h6>
+        <div class="text-muted small mb-2"><i class="bi bi-person"></i> {{ p.cliente.nombre }}</div>
+        {% if p.descripcion_personalizada %}
+          <p class="fst-italic text-secondary small mb-2">"{{ p.descripcion_personalizada }}"</p>
+        {% endif %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="badge-porciones">{{ p.porciones }} porc.</span>
+          <span class="badge-precio">{{ p.monto_clp }}</span>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-back" onclick="cambiarEstado({{ p.id }}, 'CONTROL_CALIDAD')" title="Retroceder">
+            <i class="bi bi-arrow-left-square-fill"></i>
+          </button>
+          <span class="badge bg-success-subtle text-success flex-grow-1 d-flex align-items-center justify-content-center rounded-3">
+            <i class="bi bi-truck me-1"></i> Listo para entrega
+          </span>
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  function cambiarEstado(pedidoId, nuevoEstado) {
+    fetch('/pedidos/' + pedidoId + '/actualizar/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ nuevo_estado: nuevoEstado })
+    })
+    .then(response => {
+      if (response.ok) {
+        location.reload();
+      } else {
+        alert('No se pudo actualizar el estado del pedido.');
+      }
+    })
+    .catch(() => {
+      alert('Error de conexión con el servidor.');
+    });
+  }
+</script>
+</body>
+</html>

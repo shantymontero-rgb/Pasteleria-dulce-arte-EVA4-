@@ -1,0 +1,264 @@
+{% extends 'orders/base.html' %}
+
+{% block title %}Dulce Arte - Panel Administración{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <span class="badge rounded-pill px-3 py-2 mb-2" style="background-color:#ede7f6; color:#4527a0;">Acceso Administrador General</span>
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-1">Administración de Pedidos, Clientes y Despachos</h2>
+      <p class="text-muted mb-0">Control operativo de ventas, estados de producción y rutas de entrega.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-pastel rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalNuevoPedido">
+        <i class="bi bi-plus-circle me-1"></i> Nuevo Pedido
+      </button>
+      <button class="btn btn-outline-dark rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalNuevoCliente">
+        <i class="bi bi-person-plus me-1"></i> Nuevo Cliente
+      </button>
+      <button class="btn btn-outline-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalNuevoDespacho">
+        <i class="bi bi-truck me-1"></i> Asignar Despacho
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Tabla Pedidos -->
+<div class="card card-pastel p-4 mb-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-receipt me-2 text-primary"></i>Pedidos Registrados ({{ pedidos|length }})</h5>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Folio</th>
+          <th>Cliente</th>
+          <th>Producto</th>
+          <th>Porciones</th>
+          <th>Monto Total</th>
+          <th>Estado</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pedidos %}
+        <tr>
+          <td class="fw-bold">{{ p.folio }}</td>
+          <td>{{ p.cliente.nombre }}</td>
+          <td>{{ p.receta.nombre }}<br><small class="text-muted">{{ p.descripcion_personalizada|truncatechars:40 }}</small></td>
+          <td>{{ p.porciones }} pers.</td>
+          <td class="fw-bold text-success">{{ p.monto_clp }}</td>
+          <td><span class="badge bg-dark rounded-pill px-3">{{ p.get_estado_display }}</span></td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary rounded-pill px-3 me-1" data-bs-toggle="modal" data-bs-target="#modalEditPedido{{ p.id }}">
+              <i class="bi bi-pencil"></i> Editar
+            </button>
+            <form method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar pedido {{ p.folio }}?');">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="eliminar_pedido">
+              <input type="hidden" name="id" value="{{ p.id }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Tabla Clientes -->
+  <div class="col-lg-6">
+    <div class="card card-pastel p-4 h-100">
+      <h5 class="fw-bold mb-3"><i class="bi bi-people me-2 text-success"></i>Clientes ({{ clientes|length }})</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Nombre</th>
+              <th>Contacto</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in clientes %}
+            <tr>
+              <td class="fw-bold">{{ c.nombre }}<br><small class="text-muted fw-normal">{{ c.direccion }}</small></td>
+              <td class="small">{{ c.telefono }}<br>{{ c.email }}</td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-primary rounded-pill px-2 me-1" data-bs-toggle="modal" data-bs-target="#modalEditCliente{{ c.id }}"><i class="bi bi-pencil"></i></button>
+                <form method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar cliente {{ c.nombre }}?');">
+                  {% csrf_token %}
+                  <input type="hidden" name="accion" value="eliminar_cliente">
+                  <input type="hidden" name="id" value="{{ c.id }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla Despachos -->
+  <div class="col-lg-6">
+    <div class="card card-pastel p-4 h-100">
+      <h5 class="fw-bold mb-3"><i class="bi bi-truck me-2 text-warning"></i>Rutas de Despacho ({{ despachos|length }})</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Pedido</th>
+              <th>Dirección</th>
+              <th>Estado</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in despachos %}
+            <tr>
+              <td class="fw-bold">{{ d.pedido.folio }}</td>
+              <td class="small">{{ d.direccion_despacho }}</td>
+              <td><span class="badge bg-info text-dark rounded-pill">{{ d.get_estado_display }}</span></td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-primary rounded-pill px-2 me-1" data-bs-toggle="modal" data-bs-target="#modalEditDespacho{{ d.id }}"><i class="bi bi-pencil"></i></button>
+                <form method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar despacho?');">
+                  {% csrf_token %}
+                  <input type="hidden" name="accion" value="eliminar_despacho">
+                  <input type="hidden" name="id" value="{{ d.id }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALES FUERA DE TABLAS -->
+{% for p in pedidos %}
+<div class="modal fade" id="modalEditPedido{{ p.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="editar_pedido">
+      <input type="hidden" name="id" value="{{ p.id }}">
+      <div class="modal-header modal-header-pastel"><h5 class="modal-title">Editar Pedido {{ p.folio }}</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label fw-bold small">Estado en Cocina</label>
+          <select name="estado" class="form-select">{% for val, label in estados_choices %}<option value="{{ val }}" {% if p.estado == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label fw-bold small">Porciones</label><input type="number" name="porciones" class="form-control" value="{{ p.porciones }}" required></div>
+          <div class="col-6"><label class="form-label fw-bold small">Monto Total ($)</label><input type="number" name="monto_total" class="form-control" value="{{ p.monto_total|floatformat:0 }}" required></div>
+        </div>
+        <div class="mb-2"><label class="form-label fw-bold small">Observaciones</label><textarea name="descripcion" class="form-control" rows="2">{{ p.descripcion_personalizada }}</textarea></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-pastel rounded-pill px-4">Guardar</button></div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+{% for c in clientes %}
+<div class="modal fade" id="modalEditCliente{{ c.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="editar_cliente">
+      <input type="hidden" name="id" value="{{ c.id }}">
+      <div class="modal-header modal-header-pastel"><h5 class="modal-title">Editar Cliente</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label fw-bold small">Nombre</label><input type="text" name="nombre" class="form-control" value="{{ c.nombre }}" required></div>
+        <div class="mb-2"><label class="form-label fw-bold small">Teléfono</label><input type="text" name="telefono" class="form-control" value="{{ c.telefono }}"></div>
+        <div class="mb-2"><label class="form-label fw-bold small">Correo</label><input type="email" name="email" class="form-control" value="{{ c.email }}"></div>
+        <div class="mb-2"><label class="form-label fw-bold small">Dirección</label><input type="text" name="direccion" class="form-control" value="{{ c.direccion }}"></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-pastel rounded-pill px-4">Guardar</button></div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+{% for d in despachos %}
+<div class="modal fade" id="modalEditDespacho{{ d.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="editar_despacho">
+      <input type="hidden" name="id" value="{{ d.id }}">
+      <div class="modal-header modal-header-pastel"><h5 class="modal-title">Editar Despacho {{ d.pedido.folio }}</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label fw-bold small">Estado</label>
+          <select name="estado" class="form-select">{% for val, label in despacho_estados %}<option value="{{ val }}" {% if d.estado == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        </div>
+        <div class="mb-2"><label class="form-label fw-bold small">Dirección</label><input type="text" name="direccion_despacho" class="form-control" value="{{ d.direccion_despacho }}" required></div>
+        <div class="mb-2"><label class="form-label fw-bold small">Observaciones</label><textarea name="observaciones" class="form-control" rows="2">{{ d.observaciones|default:"" }}</textarea></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-pastel rounded-pill px-4">Guardar</button></div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+<!-- Modales Creación -->
+<div class="modal fade" id="modalNuevoPedido" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="crear_pedido">
+      <div class="modal-header modal-header-pastel"><h5 class="modal-title">Nuevo Pedido</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label fw-bold small">Cliente</label><select name="cliente_id" class="form-select" required>{% for c in clientes %}<option value="{{ c.id }}">{{ c.nombre }}</option>{% endfor %}</select></div>
+        <div class="mb-2"><label class="form-label fw-bold small">Receta</label><select name="receta_id" class="form-select" required>{% for r in recetas %}<option value="{{ r.id }}">{{ r.nombre }} ({{ r.precio_clp }})</option>{% endfor %}</select></div>
+        <div class="row g-2 mb-2">
+          <div class="col-6"><label class="form-label fw-bold small">Porciones</label><input type="number" name="porciones" class="form-control" value="20" required></div>
+          <div class="col-6"><label class="form-label fw-bold small">Monto Total ($)</label><input type="number" name="monto_total" class="form-control" value="28000" required></div>
+        </div>
+        <div class="mb-2"><label class="form-label fw-bold small">Fecha de Entrega</label><input type="datetime-local" name="fecha_entrega" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label fw-bold small">Personalización</label><textarea name="descripcion" class="form-control" rows="2"></textarea></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-pastel rounded-pill px-4">Crear Pedido</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="modalNuevoCliente" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="crear_cliente">
+      <div class="modal-header modal-header-pastel"><h5 class="modal-title">Nuevo Cliente</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label fw-bold small">Nombre</label><input type="text" name="nombre" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label fw-bold small">Teléfono</label><input type="text" name="telefono" class="form-control"></div>
+        <div class="mb-2"><label class="form-label fw-bold small">Correo</label><input type="email" name="email" class="form-control"></div>
+        <div class="mb-2"><label class="form-label fw-bold small">Dirección</label><input type="text" name="direccion" class="form-control"></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-pastel rounded-pill px-4">Guardar</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="modalNuevoDespacho" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="crear_despacho">
+      <div class="modal-header modal-header-pastel"><h5 class="modal-title">Asignar Despacho</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label fw-bold small">Pedido</label><select name="pedido_id" class="form-select" required>{% for p in pedidos %}<option value="{{ p.id }}">{{ p.folio }} - {{ p.cliente.nombre }}</option>{% endfor %}</select></div>
+        <div class="mb-2"><label class="form-label fw-bold small">Dirección</label><input type="text" name="direccion_despacho" class="form-control" placeholder="Opcional si usa la del cliente"></div>
+        <div class="mb-2"><label class="form-label fw-bold small">Observaciones</label><textarea name="observaciones" class="form-control" rows="2"></textarea></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-pastel rounded-pill px-4">Asignar</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

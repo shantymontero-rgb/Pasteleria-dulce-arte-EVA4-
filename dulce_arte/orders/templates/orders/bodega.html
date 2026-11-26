@@ -1,0 +1,243 @@
+{% extends 'orders/base.html' %}
+
+{% block title %}Dulce Arte - Panel Bodega{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <span class="badge rounded-pill px-3 py-2 mb-2" style="background-color:#fce4ec; color:#ad1457;">Acceso Gestor de Bodega</span>
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-1">Gestión de Abastecimiento y Control de Bodega</h2>
+      <p class="text-muted mb-0">KPIs de inventario, alertas de stock crítico, recetas BOM y costos unitarios.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-pastel rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalNuevoInsumo">
+        <i class="bi bi-plus-circle me-1"></i> Nuevo Insumo
+      </button>
+      <button class="btn btn-outline-dark rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalNuevaReceta">
+        <i class="bi bi-journal-plus me-1"></i> Nueva Receta
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 4 Tarjetas KPI estilo EVA2 -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card card-pastel text-center p-3 h-100">
+      <small class="text-muted fw-bold">PEDIDOS ACTIVOS</small>
+      <h2 class="fw-bold my-1" style="color:#ad1457;">{{ pedidos_count }}</h2>
+      <small class="text-muted">En trazabilidad de cocina</small>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-pastel text-center p-3 h-100">
+      <small class="text-muted fw-bold">CATÁLOGO RECETAS</small>
+      <h2 class="fw-bold my-1" style="color:#6a1b9a;">{{ recetas|length }}</h2>
+      <small class="text-muted">Productos con BOM activo</small>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-pastel text-center p-3 h-100">
+      <small class="text-muted fw-bold">TOTAL RECAUDADO</small>
+      <h2 class="fw-bold my-1" style="color:#2e7d32;">{{ recaudacion_clp }}</h2>
+      <small class="text-muted">{{ pedidos_count }} pedidos registrados</small>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-pastel text-center p-3 h-100">
+      <small class="text-muted fw-bold">STOCK CRÍTICO (&le; MÍNIMO)</small>
+      <h2 class="fw-bold my-1" style="color:#c62828;">{{ stock_critico_count }}</h2>
+      <small class="text-danger">Insumos bajo mínimo</small>
+    </div>
+  </div>
+</div>
+
+<!-- Tabla Insumos en Bodega -->
+<div class="card card-pastel p-4 mb-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-boxes me-2 text-primary"></i>Inventario de Insumos en Bodega</h5>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Insumo</th>
+          <th>Stock Actual</th>
+          <th>Stock Mínimo</th>
+          <th>Costo Unitario</th>
+          <th>Estado</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in insumos %}
+        <tr>
+          <td class="fw-bold">{{ i.nombre }}</td>
+          <td>{{ i.stock_actual }} {{ i.unidad_medida }}</td>
+          <td>{{ i.stock_minimo }} {{ i.unidad_medida }}</td>
+          <td>{{ i.costo_clp }}</td>
+          <td>
+            {% if i.stock_actual > i.stock_minimo %}
+              <span class="badge bg-success-subtle text-success rounded-pill px-3">Stock Óptimo</span>
+            {% else %}
+              <span class="badge bg-danger-subtle text-danger rounded-pill px-3"><i class="bi bi-exclamation-triangle-fill me-1"></i>Stock Crítico</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary rounded-pill px-3 me-1" data-bs-toggle="modal" data-bs-target="#modalEditInsumo{{ i.id }}">
+              <i class="bi bi-pencil"></i> Editar
+            </button>
+            <form method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar insumo {{ i.nombre }}?');">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="eliminar_insumo">
+              <input type="hidden" name="id" value="{{ i.id }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Tabla Recetas Catálogo Base -->
+<div class="card card-pastel p-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-journal-richtext me-2 text-warning"></i>Catálogo de Recetas y Tiempos</h5>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Producto</th>
+          <th>Descripción</th>
+          <th>Tiempo Estimado</th>
+          <th>Precio Base</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in recetas %}
+        <tr>
+          <td class="fw-bold">{{ r.nombre }}</td>
+          <td class="text-muted small">{{ r.descripcion }}</td>
+          <td><span class="badge bg-light text-dark border">{{ r.tiempo_estimado_min }} min</span></td>
+          <td class="fw-bold text-success">{{ r.precio_clp }}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary rounded-pill px-3 me-1" data-bs-toggle="modal" data-bs-target="#modalEditReceta{{ r.id }}">
+              <i class="bi bi-pencil"></i> Editar
+            </button>
+            <form method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar receta {{ r.nombre }}?');">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="eliminar_receta">
+              <input type="hidden" name="id" value="{{ r.id }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODALES FUERA DE LAS TABLAS -->
+{% for i in insumos %}
+<div class="modal fade" id="modalEditInsumo{{ i.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="editar_insumo">
+      <input type="hidden" name="id" value="{{ i.id }}">
+      <div class="modal-header modal-header-pastel">
+        <h5 class="modal-title">Editar Insumo</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label fw-bold small">Nombre</label><input type="text" name="nombre" class="form-control" value="{{ i.nombre }}" required></div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label fw-bold small">Stock Actual</label><input type="number" step="0.01" name="stock_actual" class="form-control" value="{{ i.stock_actual }}" required></div>
+          <div class="col-6"><label class="form-label fw-bold small">Stock Mínimo</label><input type="number" step="0.01" name="stock_minimo" class="form-control" value="{{ i.stock_minimo }}" required></div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label fw-bold small">Unidad</label><input type="text" name="unidad_medida" class="form-control" value="{{ i.unidad_medida }}" required></div>
+          <div class="col-6"><label class="form-label fw-bold small">Costo Unitario ($)</label><input type="number" name="costo_unitario" class="form-control" value="{{ i.costo_unitario|floatformat:0 }}" required></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-pastel rounded-pill px-4">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+{% for r in recetas %}
+<div class="modal fade" id="modalEditReceta{{ r.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="editar_receta">
+      <input type="hidden" name="id" value="{{ r.id }}">
+      <div class="modal-header modal-header-pastel">
+        <h5 class="modal-title">Editar Receta</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label fw-bold small">Nombre</label><input type="text" name="nombre" class="form-control" value="{{ r.nombre }}" required></div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label fw-bold small">Precio Base ($)</label><input type="number" name="precio_base" class="form-control" value="{{ r.precio_base|floatformat:0 }}" required></div>
+          <div class="col-6"><label class="form-label fw-bold small">Tiempo (min)</label><input type="number" name="tiempo" class="form-control" value="{{ r.tiempo_estimado_min }}" required></div>
+        </div>
+        <div class="mb-2"><label class="form-label fw-bold small">Descripción</label><textarea name="descripcion" class="form-control" rows="2">{{ r.descripcion }}</textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-pastel rounded-pill px-4">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+<!-- Modales Creación -->
+<div class="modal fade" id="modalNuevoInsumo" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="crear_insumo">
+      <div class="modal-header modal-header-pastel"><h5 class="modal-title">Nuevo Insumo en Bodega</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label fw-bold small">Nombre</label><input type="text" name="nombre" class="form-control" required></div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label fw-bold small">Stock Actual</label><input type="number" step="0.01" name="stock_actual" class="form-control" value="10" required></div>
+          <div class="col-6"><label class="form-label fw-bold small">Stock Mínimo</label><input type="number" step="0.01" name="stock_minimo" class="form-control" value="2" required></div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label fw-bold small">Unidad (kg, lt, un)</label><input type="text" name="unidad_medida" class="form-control" value="kg" required></div>
+          <div class="col-6"><label class="form-label fw-bold small">Costo Unitario ($)</label><input type="number" name="costo_unitario" class="form-control" value="2000" required></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-pastel rounded-pill px-4">Crear Insumo</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="modalNuevaReceta" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="crear_receta">
+      <div class="modal-header modal-header-pastel"><h5 class="modal-title">Nueva Receta al Catálogo</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label fw-bold small">Nombre del Producto</label><input type="text" name="nombre" class="form-control" required></div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label fw-bold small">Precio Base ($)</label><input type="number" name="precio_base" class="form-control" value="25000" required></div>
+          <div class="col-6"><label class="form-label fw-bold small">Tiempo (min)</label><input type="number" name="tiempo" class="form-control" value="90" required></div>
+        </div>
+        <div class="mb-2"><label class="form-label fw-bold small">Descripción</label><textarea name="descripcion" class="form-control" rows="2"></textarea></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-pastel rounded-pill px-4">Crear Receta</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
